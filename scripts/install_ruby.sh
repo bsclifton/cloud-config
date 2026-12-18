@@ -1,20 +1,23 @@
 #!/bin/bash
+# Ruby via rbenv + ruby-build. https://github.com/rbenv/rbenv
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
-# Install rbenv - https://github.com/rbenv/rbenv
-pushd .
-rm -rf ~/.rbenv/
-git clone https://github.com/rbenv/rbenv.git ~/.rbenv
-cd ~/.rbenv && src/configure && make -C src
-popd
+# Clone, or update an existing checkout (needed to see new Ruby versions).
+clone_or_update() {
+  if [[ -d "$2/.git" ]]; then git -C "$2" pull -q --ff-only; else git clone -q "$1" "$2"; fi
+}
+clone_or_update https://github.com/rbenv/rbenv.git ~/.rbenv
+clone_or_update https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
 
-# Install ruby-build - https://github.com/rbenv/ruby-build#readme
-git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
+# This script runs non-interactively, so ~/.bashrc (which sets up rbenv for
+# login shells) doesn't apply here. Put rbenv on PATH directly.
+export PATH="$HOME/.rbenv/bin:$HOME/.rbenv/shims:$PATH"
 
-# Install latest stable Ruby version
-source ~/.bashrc
-RUBY_CONFIGURE_OPTS=--disable-install-doc rbenv install 3.4.5
-rbenv global 3.4.5
+# --skip-existing makes re-runs fast.
+RUBY_CONFIGURE_OPTS=--disable-install-doc rbenv install --skip-existing "$RUBY_VERSION"
+rbenv global "$RUBY_VERSION"
 
-# Specific ruby gems
-gem install rails bundler jekyll
+# shellcheck disable=SC2086 # RUBY_GEMS is a space-separated list
+gem install --no-document $RUBY_GEMS
 rbenv rehash
+ruby --version

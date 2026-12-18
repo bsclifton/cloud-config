@@ -1,10 +1,18 @@
 #!/bin/bash
+# Node.js via nvm. https://github.com/nvm-sh/nvm
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
-# Install nvm - https://github.com/nvm-sh/nvm
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+export NVM_DIR="$HOME/.nvm"
+if [[ ! -s "$NVM_DIR/nvm.sh" ]]; then
+  # PROFILE=/dev/null: the dotfiles' .bashrc already loads nvm, so don't let
+  # the installer append to it (that would leave the dotfiles repo dirty).
+  curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/$NVM_VERSION/install.sh" | PROFILE=/dev/null bash
+fi
 
-# Install latest stable nodejs version
-source ~/.bashrc
-source $NVM_DIR/nvm.sh
-
-nvm install node
+# nvm isn't compatible with `set -u`.
+set +u
+# shellcheck source=/dev/null
+source "$NVM_DIR/nvm.sh"
+nvm install "$NODE_VERSION"
+nvm alias default "$NODE_VERSION"
+node --version

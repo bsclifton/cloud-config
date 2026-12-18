@@ -1,20 +1,22 @@
 #!/bin/bash
+# Check out my dotfiles into $HOME (overwrites .bashrc, .profile, etc.).
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
-mkdir -p ~/.ssh/
-ssh-keyscan github.com >> ~/.ssh/known_hosts
+install -d -m 700 ~/.ssh
+if ! ssh-keygen -F github.com >/dev/null 2>&1; then
+  ssh-keyscan -t ed25519,rsa,ecdsa github.com >> ~/.ssh/known_hosts 2>/dev/null
+fi
 
-pushd .
 cd ~
-rm -rf .git
-git init
+if [[ ! -d .git ]]; then
+  git init -q -b "$DOTFILES_BRANCH"
+fi
 
-# Pull using HTTPS
-git remote add origin https://github.com/bsclifton/dotfiles.git
-git fetch
-git checkout -f master
-git pull
-
-# Change back to SSH; key will need to be manually added
-git remote remove origin
-git remote add origin git@github.com:bsclifton/dotfiles.git
-popd
+# Pull over HTTPS (the GitHub SSH key isn't registered yet), then switch the
+# remote to SSH for future pushes.
+git remote remove origin 2>/dev/null || true
+git remote add origin "$DOTFILES_REPO"
+git fetch -q origin "$DOTFILES_BRANCH"
+git checkout -q -f -B "$DOTFILES_BRANCH" "origin/$DOTFILES_BRANCH"
+git branch -q --set-upstream-to="origin/$DOTFILES_BRANCH"
+git remote set-url origin "$DOTFILES_REPO_SSH"

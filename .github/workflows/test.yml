@@ -1,0 +1,22 @@
+name: test
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 12 * * 1"  # weekly, to catch upstream breakage (packages, nvm, ruby-build)
+  workflow_dispatch:
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x install.sh lib/*.sh scripts/*.sh test/*.sh
+
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./test/run.sh

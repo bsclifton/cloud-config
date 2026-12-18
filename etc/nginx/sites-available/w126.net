@@ -1,0 +1,18 @@
+# A website I originally intended to be for capturing info about my 1991
+# Mercedes-Benz 560SEC (W126 body style). But then I sold the car lol.
+#
+# HTTP only. To add HTTPS, make this a 443 server like the other sites (with
+# ssl_certificate under /etc/letsencrypt/live/w126.net/) and delete this
+# port-80 server so the default site handles the redirect and ACME challenge.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name w126.net;
+
+    access_log /var/log/nginx/w126-access.log;
+    error_log  /var/log/nginx/w126-error.log;
+
+    root /srv/w126.net;
+    include snippets/static-site.conf;
+}
